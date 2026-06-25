@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Security 12-Month Review</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0e27;
+            color: #00ff41;
+            overflow: hidden;
+        }
+
+        /* Matrix Rain Effect */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.15;
+        }
+
+        /* Main Container */
+        .presentation-container {
+            position: relative;
+            z-index: 2;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Slides */
+        .slide {
+            display: none;
+            width: 90%;
+            max-width: 1200px;
+            height: 85vh;
+            background: rgba(10, 14, 39, 0.95);
+            border: 2px solid #00ff41;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+            position: relative;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Terminal Header */
+        .terminal-header {
+            background: #1a1f3a;
+            padding: 10px 20px;
+            border-radius: 5px 5px 0 0;
+            margin: -40px -40px 20px -40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid #00ff41;
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        .terminal-title {
+            margin-left: 15px;
+            color: #00ff41;
+            font-size: 14px;
+        }
+
+        /* Title Slide */
+        .title-slide h1 {
+            font-size: 4em;
+            text-align: center;
+            margin-top: 100px;
+            text-shadow: 0 0 20px #00ff41;
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 100% { text-shadow: 0 0 20px #00ff41; }
+            25% { text-shadow: -2px 0 20px #ff0000, 2px 0 20px #00ff41; }
+            50% { text-shadow: 2px 0 20px #0000ff, -2px 0 20px #00ff41; }
+            75% { text-shadow: 0 0 20px #00ff41; }
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.5em;
+            margin-top: 30px;
+            color: #00d4ff;
+        }
+
+        .typing-effect {
+            overflow: hidden;
+            border-right: 3px solid #00ff41;
+            white-space: nowrap;
+            margin: 50px auto;
+            letter-spacing: 2px;
+            animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite;
+            display: inline-block;
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #00ff41 }
+        }
+
+        /* Month Grid */
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .month-card {
+            background: #1a1f3a;
+            border: 2px solid #00ff41;
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .month-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+            background: #252b4a;
+        }
+
+        .month-card h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .month-card .status {
+            font-size: 0.9em;
+            color: #00ff41;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 30px;
+            background: #1a1f3a;
+            border-radius: 15px;
+            margin: 20px 0;
+            overflow: hidden;
+            border: 2px solid #00ff41;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff41, #00d4ff);
+            transition: width 1s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0a0e27;
+            font-weight: bold;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: #1a1f3a;
+            border: 2px solid #00ff41;
+            border-radius: 8px;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.2), transparent);
+            animation: scan 2s infinite;
+        }
+
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .stat-number {
+            font-size: 3em;
+            color: #00d4ff;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            margin-top: 10px;
+            color: #00ff41;
+        }
+
+        /* Navigation */
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            gap: 15px;
+            background: rgba(26, 31, 58, 0.9);
+            padding: 15px 30px;
+            border-radius: 50px;
+            border: 2px solid #00ff41;
+        }
+
+        .nav-btn {
+            background: #1a1f3a;
+            color: #00ff41;
+            border: 2px solid #00ff41;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #00ff41;
+            color: #0a0e27;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+        }
+
+        .slide-counter {
+            color: #00d4ff;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+            margin-top: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #00ff41;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin: 30px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-content {
+            width: 45%;
+            background: #1a1f3a;
+            border: 2px solid #00ff41;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: #00ff41;
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.7);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 15px rgba(0, 255, 65, 0.7); }
+            50% { box-shadow: 0 0 30px rgba(0, 255, 65, 1); }
+        }
+
+        /* Achievements */
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .achievement-card {
+            background: #1a1f3a;
+            border: 2px solid #00ff41;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+
+        .achievement-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+        }
+
+        .achievement-icon {
+            font-size: 2.5em;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .achievement-text h4 {
+            color: #00d4ff;
+            margin-bottom: 5px;
+        }
+
+        .achievement-text p {
+            font-size: 0.9em;
+            color: #00ff41;
+        }
+
+        /* Radar Chart */
+        .radar-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 40px;
+        }
+
+        /* Interactive Elements */
+        .interactive-btn {
+            background: #1a1f3a;
+            color: #00ff41;
+            border: 2px solid #00ff41;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+
+        .interactive-btn:hover {
+            background: #00ff41;
+            color: #0a0e27;
+            transform: scale(1.05);
+        }
+
+        /* Hexagon Grid */
+        .hex-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .hexagon {
+            width: 100px;
+            height: 115px;
+            background: #1a1f3a;
+            position: relative;
+            margin: 30px 5px;
+            border: 2px solid #00ff41;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .hexagon:hover {
+            background: #252b4a;
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+        }
+
+        .hexagon-content {
+            text-align: center;
+            font-size: 0.8em;
+        }
+
+        h2 {
+            color: #00d4ff;
+            margin-bottom: 20px;
+            font-size: 2em;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        h3 {
+            color: #00ff41;
+            margin-bottom: 15px;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: #00ff41;
+        }
+
+        /* Loading Animation */
+        .loading {
+            text-align: center;
+            font-size: 1.5em;
+            margin-top: 50px;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Rain Background -->
+    <canvas id="matrix-canvas"></canvas>
+
+    <!-- Presentation Container -->
+    <div class="presentation-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active" id="slide-1">
+            <div class="terminal-header">
+                <span class="terminal-dot dot-red"></span>
+                <span class="terminal-dot dot-yellow"></span>
+                <span class="terminal-dot dot-green"></span>
+                <span class="terminal-title">cyber_review_2025.exe</span>
+            </div>
+            <h1>CYBER SECURITY</h1>
+            <div class="subtitle">12-Month Performance Review</div>
+            <div style="text-align: center; margin-top: 50px;">
+                <div class="typing-effect">$ Initializing secure connection...</div>
+            </div>
+            <div style="text-align: center; margin-top: 100px;">
+                <button class="interactive-btn" onclick="nextSlide()">ACCESS GRANTED ▸</button>
+            </div>
+        </div>
+
+        <!-- Slide 2: Overview Dashboard -->
+        <div class="slide" id="slide-2">
+            <div class="terminal-header">
+                <span class="terminal-dot dot-red"></span>
+                <span class="terminal-dot dot-yellow"></span>
+                <span class="terminal-dot dot-green"></span>
+                <span class="terminal-title">dashboard.sys</span>
+            </div>
+            <h2>SYSTEM OVERVIEW</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="threats-blocked">0</div>
+                    <div class="stat-label">Threats Blocked</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="incidents-resolved">0</div>
+                    <div class="stat-label">Incidents Resolved</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="uptime">0%</div>
+                    <div class="stat-label">System Uptime</div>
+                </div>
+            </div>
+            <h3 style="margin-top: 40px;">Annual Performance</h3>
+            <div class="progress-container">
+                <div class="progress-bar" id="annual-progress" style="width: 0%">0%</div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Monthly Navigator -->
+        <div class="slide" id="slide-3">
+            <div class="terminal-header">
+                <span class="terminal-dot dot-red"></span>
+                <span class="terminal-dot dot-yellow"></span>
+                <span class="terminal-dot dot-green"></span>
+                <span class="terminal-title">monthly_navigator.exe</span>
+            </div>
+            <h2>MONTHLY BREAKDOWN</h2>
+            <div class="month-grid">
+                <div class="month-card" onclick="showMonthDetail(1)">
+                    <h3>JAN</h3>
+                    <div class="status">✓ Secured</div>
+                </div>
+                <div class="month-card" onclick="showMonthDetail(2)">
+                    <h3>FEB</h3>
+                    <div class="status">✓ Secured</div>
+                </div>
+                <div class="month-card" onclick="showMonthDetail(3)">
+                    <h3>MAR</h3>
+                    <div class="status">✓ Secured</div>
+                </div>
+                <div class="month-card" onclick="showMonthDetail(4)">
+                    <h3>APR</h3>
+                    <div class="status">✓ Secured</div>
+                </div>
+                <div class="month-card" onclick="showMonthDetail(5)">
+                    <h3>MAY</h3>
+                    <div class="status">✓ Secured</div>
+                </div>
+                <div class="month-card" onclick="showMonthDetail(6)">
+                    <h3>JUN</h3>
+                    <div class="status">✓ Secured</div>
+                </div>
+                <div class="month-card" onclick="showMonthDetail(7)">
+                    <h3>JUL</h3>
+                    <div class="status">✓ Secured</div>
+                </div>
+                <div class="month-card" onclick="showMonthDetail(8)">
+                    <h3>AUG</h3>
+                    <div class="status">✓ Secured</div>
+                </div>
+                <div class="month-card" onclick="showMonthDetail(9)">
+                    <h3>SEP</h3>
+                    <div class="status">✓ Secured</div>
+                </div>
+                <div class="month-card" onclick="showMonthDetail(10)">
+                    <h3>OCT</h3>
+                    <div class="status">✓ Secured</div>
+                </div>
+                <div class="month-card" onclick="showMonthDetail(11)">
+                    <h3>NOV</h3>
+                    <div class="status">✓ Secured</div>
+                </div>
+                <div class="month-card" onclick="showMonthDetail(12)">
+                    <h3>DEC</h3>
+                    <div class="status">✓ Secured</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Timeline View -->
+        <div class="slide" id="slide-4">
+            <div class="terminal-header">
+                <span class="terminal-dot dot-red"></span>
+                <span class="terminal-dot dot-yellow"></span>
+                <span class="terminal-dot dot-green"></span>
+                <span class="terminal-title">timeline.log</span>
+            </div>
+            <h2>SECURITY TIMELINE</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>Q1 - Foundation</h3>
+                        <p>Established security protocols and baseline metrics</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>Q2 - Enhancement</h3>
+                        <p>Implemented advanced threat detection systems</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>Q3 - Optimization</h3>
+                        <p>Streamlined incident response procedures</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>Q4 - Excellence</h3>
+                        <p>Achieved industry-leading security standards</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Key Achievements -->
+        <div class="slide" id="slide-5">
+            <div class="terminal-header">
+                <span class="terminal-dot dot-red"></span>
+                <span class="terminal-dot dot-yellow"></span>
+                <span class="terminal-dot dot-green"></span>
+                <span class="terminal-title">achievements.dat</span>
+            </div>
+            <h2>KEY ACHIEVEMENTS</h2>
+            <div class="achievement-grid">
+                <div class="achievement-card">
+                    <div class="achievement-icon">🛡️</div>
+                    <div class="achievement-text">
+                        <h4>Zero-Day Defense</h4>
+                        <p>Successfully mitigated 15 zero-day vulnerabilities</p>
+                    </div>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-icon">🔒</div>
+                    <div class="achievement-text">
+                        <h4>Encryption Upgrade</h4>
+                        <p>Implemented AES-256 across all systems</p>
+                    </div>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-icon">⚡</div>
+                    <div class="achievement-text">
+                        <h4>Response Time</h4>
+                        <p>Reduced incident response time by 60%</p>
+                    </div>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-icon">🎯</div>
+                    <div class="achievement-text">
+                        <h4>Compliance</h4>
+                        <p>Achieved ISO 27001 certification</p>
+                    </div>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-icon">🔍</div>
+                    <div class="achievement-text">
+                        <h4>Threat Intelligence</h4>
+                        <p>Integrated AI-powered threat detection</p>
+                    </div>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-icon">👥</div>
+                    <div class="achievement-text">
+                        <h4>Team Training</h4>
+                        <p>100% staff security awareness certified</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Skills Matrix -->
+        <div class="slide" id="slide-6">
+            <div class="terminal-header">
+                <span class="terminal-dot dot-red"></span>
+                <span class="terminal-dot dot-yellow"></span>
+                <span class="terminal-dot dot-green"></span>
+                <span class="terminal-title">skills_matrix.bin</span>
+            </div>
+            <h2>SKILLS & COMPETENCIES</h2>
+            <div class="hex-grid">
+                <div class="hexagon">
+                    <div class="hexagon-content">
+                        <div style="font-size: 1.5em;">🔐</div>
+                        <div>Penetration Testing</div>
+                    </div>
+                </div>
+                <div class="hexagon">
+                    <div class="hexagon-content">
+                        <div style="font-size: 1.5em;">🌐</div>
+                        <div>Network Security</div>
+                    </div>
+                </div>
+                <div class="hexagon">
+                    <div class="hexagon-content">
+                        <div style="font-size: 1.5em;">☁️</div>
+                        <div>Cloud Security</div>
+                    </div>
+                </div>
+                <div class="hexagon">
+                    <div class="hexagon-content">
+                        <div style="font-size: 1.5em;">🤖</div>
+                        <div>AI/ML Security</div>
+                    </div>
+                </div>
+                <div class="hexagon">
+                    <div class="hexagon-content">
+                        <div style="font-size: 1.5em;">📊</div>
+                        <div>Risk Analysis</div>
+                    </div>
+                </div>
+                <div class="hexagon">
+                    <div class="hexagon-content">
+                        <div style="font-size: 1.5em;">🔧</div>
+                        <div>Incident Response</div>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top: 50px;">
+                <h3>Skill Development Progress</h3>
+                <div class="progress-container">
+                    <div class="progress-bar" style="width: 85%">85%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Future Goals -->
+        <div class="slide" id="slide-7">
+            <div class="terminal-header">
+                <span class="terminal-dot dot-red"></span>
+                <span class="terminal-dot dot-yellow"></span>
+                <span class="terminal-dot dot-green"></span>
+                <span class="terminal-title">future_objectives.txt</span>
+            </div>
+            <h2>NEXT YEAR OBJECTIVES</h2>
+            <div style="margin-top: 40px;">
+                <div class="achievement-card" style="margin-bottom: 20px;">
+                    <div class="achievement-icon">🎯</div>
+                    <div class="achievement-text">
+                        <h4>Q1 2026: Advanced Threat Hunting</h4>
+                        <p>Implement proactive threat hunting protocols using machine learning</p>
+                    </div>
+                </div>
+                <div class="achievement-card" style="margin-bottom: 20px;">
+                    <div class="achievement-icon">🚀</div>
+                    <div class="achievement-text">
+                        <h4>Q2 2026: Zero Trust Architecture</h4>
+                        <p>Complete migration to zero trust security model</p>
+                    </div>
+                </div>
+                <div class="achievement-card" style="margin-bottom: 20px;">
+                    <div class="achievement-icon">🌟</div>
+                    <div class="achievement-text">
+                        <h4>Q3 2026: Security Automation</h4>
+                        <p>Automate 80% of routine security operations</p>
+                    </div>
+                </div>
+                <div class="achievement-card" style="margin-bottom: 20px;">
+                    <div class="achievement-icon">🏆</div>
+                    <div class="achievement-text">
+                        <h4>Q4 2026: Industry Leadership</h4>
+                        <p>Establish thought leadership through conferences and publications</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Thank You -->
+        <div class="slide" id="slide-8">
+            <div class="terminal-header">
+                <span class="terminal-dot dot-red"></span>
+                <span class="terminal-dot dot-yellow"></span>
+                <span class="terminal-dot dot-green"></span>
+                <span class="terminal-title">session_end.exe</span>
+            </div>
+            <div style="text-align: center; margin-top: 150px;">
+                <h1 style="font-size: 3em;">MISSION ACCOMPLISHED</h1>
+                <div class="subtitle" style="margin-top: 30px;">Thank you for your attention</div>
+                <div class="loading" style="margin-top: 50px;">Securing connection</div>
+                <div style="margin-top: 80px;">
+                    <button class="interactive-btn" onclick="goToSlide(1)">◀ RESTART REVIEW</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">◀ PREV</button>
+        <div class="slide-counter">
+            <span id="current-slide">1</span> / <span id="total-slides">8</span>
+        </div>
+        <button class="nav-btn" onclick="nextSlide()">NEXT ▸</button>
+    </div>
+
+    <script>
+        // Matrix Rain Effect
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(10, 14, 39, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00ff41';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        // Slide Navigation
+        let currentSlide = 1;
+        const totalSlides = 8;
+
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach(slide => slide.classList.remove('active'));
+            
+            if (n > totalSlides) currentSlide = totalSlides;
+            if (n < 1) currentSlide = 1;
+            else currentSlide = n;
+
+            document.getElementById(`slide-${currentSlide}`).classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide;
+
+            // Trigger animations for specific slides
+            if (currentSlide === 2) {
+                animateStats();
+            }
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function goToSlide(n) {
+            showSlide(n);
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Animate Statistics
+        function animateStats() {
+            animateNumber('threats-blocked', 0, 1247, 2000);
+            animateNumber('incidents-resolved', 0, 89, 2000);
+            animateNumber('uptime', 0, 99.9, 2000, '%');
+            
+            setTimeout(() => {
+                const progressBar = document.getElementById('annual-progress');
+                progressBar.style.width = '92%';
+                progressBar.textContent = '92%';
+            }, 500);
+        }
+
+        function animateNumber(id, start, end, duration, suffix = '') {
+            const element = document.getElementById(id);
+            const range = end - start;
+            const increment = range / (duration / 16);
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= end) {
+                    current = end;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.floor(current) + suffix;
+            }, 16);
+        }
+
+        // Month Detail (placeholder for customization)
+        function showMonthDetail(month) {
+            alert(`Month ${month} details:\n\nAdd your specific achievements, metrics, and highlights for this month here.\n\nThis is fully customizable!`);
+        }
+
+        // Initialize
+        document.getElementById('total-slides').textContent = totalSlides;
+        
+        // Auto-animate on load
+        setTimeout(() => {
+            if (currentSlide === 1) {
+                // Title slide loaded
+            }
+        }, 500);
+    </script>
+</body>
+</html>

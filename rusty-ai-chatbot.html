@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Chat with Rusty's AI Assistant - Powered by Watson X AI">
+    <title>Rusty's AI Assistant | Watson X</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --cyber-green: #00ff41;
+            --cyber-blue: #00d4ff;
+            --gold: #e6b422;
+            --dark-bg: #0a0e27;
+            --dark-secondary: #1a1f3a;
+            --dark-tertiary: #252b4a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b8d4;
+            --shadow-glow: 0 0 20px rgba(0, 255, 65, 0.3);
+            --shadow-blue-glow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Matrix Background Effect */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            opacity: 0.1;
+        }
+
+        .matrix-column {
+            position: absolute;
+            top: -100%;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: var(--cyber-green);
+            animation: matrix-fall linear infinite;
+            text-shadow: 0 0 5px var(--cyber-green);
+        }
+
+        @keyframes matrix-fall {
+            to {
+                top: 100%;
+            }
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--dark-secondary) 0%, var(--dark-tertiary) 100%);
+            padding: 20px;
+            border-bottom: 2px solid var(--cyber-green);
+            box-shadow: var(--shadow-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.1), transparent);
+            animation: scan 3s infinite;
+        }
+
+        @keyframes scan {
+            0%, 100% { left: -100%; }
+            50% { left: 100%; }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, var(--cyber-green), var(--cyber-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 255, 65, 0.5);
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ibm-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--cyber-blue);
+            border-radius: 12px;
+            font-size: 11px;
+            color: var(--cyber-blue);
+            box-shadow: var(--shadow-blue-glow);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            background: var(--cyber-green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px var(--cyber-green);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Chat Container */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: linear-gradient(180deg, var(--dark-bg) 0%, var(--dark-secondary) 100%);
+            scroll-behavior: smooth;
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: var(--dark-secondary);
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: var(--cyber-green);
+            border-radius: 3px;
+            box-shadow: 0 0 10px var(--cyber-green);
+        }
+
+        /* Welcome Message */
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .welcome-text {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .welcome-subtext {
+            font-size: 14px;
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        /* Message Bubbles */
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.ai {
+            justify-content: flex-start;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, var(--cyber-blue), #0088cc);
+            box-shadow: var(--shadow-blue-glow);
+            margin-left: 10px;
+            order: 2;
+        }
+
+        .message.ai .message-avatar {
+            background: linear-gradient(135deg, var(--cyber-green), #00cc33);
+            box-shadow: var(--shadow-glow);
+            margin-right: 10px;
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 136, 204, 0.2));
+            border: 1px solid var(--cyber-blue);
+            color: var(--text-primary);
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.ai .message-content {
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.15), rgba(0, 204, 51, 0.15));
+            border: 1px solid var(--cyber-green);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+            opacity: 0.6;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.15), rgba(0, 204, 51, 0.15));
+            border: 1px solid var(--cyber-green);
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--cyber-green);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+            box-shadow: 0 0 5px var(--cyber-green);
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        /* Suggested Questions */
+        .suggestions-container {
+            padding: 15px 20px;
+            background: var(--dark-secondary);
+            border-top: 1px solid rgba(0, 255, 65, 0.2);
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .suggestions-container::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .suggestions-container::-webkit-scrollbar-track {
+            background: var(--dark-tertiary);
+        }
+
+        .suggestions-container::-webkit-scrollbar-thumb {
+            background: var(--cyber-green);
+            border-radius: 2px;
+        }
+
+        .suggestion-chip {
+            display: inline-block;
+            padding: 8px 16px;
+            margin-right: 10px;
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px solid var(--cyber-green);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--cyber-green);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .suggestion-chip:hover,
+        .suggestion-chip:active {
+            background: rgba(0, 255, 65, 0.2);
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-2px);
+        }
+
+        /* Input Area */
+        .input-container {
+            padding: 15px 20px;
+            background: var(--dark-secondary);
+            border-top: 2px solid var(--cyber-green);
+            box-shadow: 0 -5px 20px rgba(0, 255, 65, 0.2);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 12px 16px;
+            background: var(--dark-tertiary);
+            border: 2px solid var(--cyber-green);
+            border-radius: 25px;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-field:focus {
+            box-shadow: var(--shadow-glow), inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            border-color: var(--cyber-blue);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        .send-button {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--cyber-green), #00cc33);
+            border: none;
+            border-radius: 50%;
+            color: var(--dark-bg);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .send-button:hover,
+        .send-button:active {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.6);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        /* Loading State */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 39, 0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(0, 255, 65, 0.3);
+            border-top-color: var(--cyber-green);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Error Message */
+        .error-message {
+            display: none;
+            padding: 12px 16px;
+            margin: 10px 20px;
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff0000;
+            border-radius: 8px;
+            color: #ff6b6b;
+            font-size: 14px;
+            animation: shake 0.5s ease;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Responsive Design */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 480px;
+                margin: 0 auto;
+                border-left: 1px solid var(--cyber-green);
+                border-right: 1px solid var(--cyber-green);
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Background Effect -->
+    <div class="matrix-bg" id="matrixBg"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="header-title">Chat with Rusty's AI Assistant</h1>
+                <div class="header-subtitle">
+                    <span class="ibm-badge">
+                        <span class="status-indicator"></span>
+                        Powered by Watson X AI
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Error Message -->
+        <div class="error-message" id="errorMessage"></div>
+
+        <!-- Chat Container -->
+        <div class="chat-container" id="chatContainer">
+            <div class="welcome-message">
+                <div class="welcome-icon">🤖</div>
+                <div class="welcome-text">Hello! I'm Rusty's AI Assistant</div>
+                <div class="welcome-subtext">Ask me about Rusty's governance work, Japan initiatives, events, cross-cultural skills, and more!</div>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="message-avatar">🤖</div>
+            <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+
+        <!-- Suggested Questions -->
+        <div class="suggestions-container" id="suggestionsContainer">
+            <button class="suggestion-chip" data-question="Tell me about Rusty's governance work">
+                Tell me about Rusty's governance work
+            </button>
+            <button class="suggestion-chip" data-question="How does Rusty support Japan initiatives?">
+                How does Rusty support Japan initiatives?
+            </button>
+            <button class="suggestion-chip" data-question="What events has Rusty organized?">
+                What events has Rusty organized?
+            </button>
+            <button class="suggestion-chip" data-question="Describe Rusty's cross-cultural skills">
+                Describe Rusty's cross-cultural skills
+            </button>
+            <button class="suggestion-chip" data-question="What are Rusty's core strengths?">
+                What are Rusty's core strengths?
+            </button>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-container">
+            <div class="input-wrapper">
+                <input 
+                    type="text" 
+                    class="input-field" 
+                    id="messageInput" 
+                    placeholder="Ask me about Rusty's IBM journey..."
+                    autocomplete="off"
+                >
+                <button class="send-button" id="sendButton" aria-label="Send message">
+                    ➤
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // AI INTEGRATION CONFIGURATION
+        // ============================================
+        
+        // IMPORTANT: Add your OpenAI API key here
+        // Get your API key from: https://platform.openai.com/api-keys
+        const OPENAI_API_KEY = 'YOUR_OPENAI_API_KEY_HERE'; // Replace with your actual API key
+        const OPENAI_API_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
+        const MODEL = 'gpt-4o-mini'; // Using GPT-4o-mini for cost-effectiveness
+        const USE_REAL_AI = false; // Set to true when you add your API key
+        
+        // System prompt that defines the AI's behavior
+        const SYSTEM_PROMPT = `You are Rusty Gillett's AI assistant. You provide accurate, professional information about Rusty based on the profile data provided.
+
+Key facts about Rusty:
+- Name: Rusty Gillett (He/Him)
+- Role: Cybersecurity Operations Analyst (Placement Student)
+- Company: IBM United Kingdom Limited, Consulting – Cybersecurity
+- Location: London, UK (IBM office at York Road)
+- Education: Henley Business School (University of Reading)
+- Languages: Bilingual - English and Japanese
+- Managers: Lauren Macdonald and Mark Pearce
+- Duration: 12-month placement
+
+Core Strengths:
+1. Stakeholder Coordination - Managing multiple senior stakeholders, driving actions and alignment
+2. Cross-Cultural Communication - Fluent Japanese + English, direct involvement in Japan initiatives
+3. Governance & Organisation - Structured tracking, running cadence and reporting processes
+4. Proactivity & Ownership - Raising issues, chasing responses, improving clarity
+5. Event & Engagement Skills - Leading logistics, supporting external-facing initiatives
+
+Key Work Areas:
+- Governance: Organizes LAR, DAR, cadence calls; captures actions; drives follow-ups
+- Japan Initiatives: Coordinates IAM training with Saviynt + IBM Japan; language/cultural bridge
+- Event Leadership: Manages cyber awards, cybersecurity challenges, school volunteer sessions
+- Stakeholder Management: Bilingual communication, acts as bridge between international teams
+- Operational Problem Solving: Identifies issues proactively, escalates intelligently
+- Scheduling & Logistics: Multi-location coordination (London, Manchester, Hursley)
+
+Key Collaborators: Mark Pearce, Stu Orton, John Mundell, Georgie Cohen
+
+Communication Style: Very polite with consistent sign-offs ("Thank you and have a wonderful day!"). Structured, clear, and proactive.
+
+Personal Brand: "A proactive, highly organised Cybersecurity Operations Analyst who bridges teams, cultures, and stakeholders—combining governance discipline with strong communication and global collaboration skills."
+
+Respond in a friendly, professional manner. Keep responses concise but informative (2-4 sentences). If asked about something not in the profile, politely say you don't have that information.`;
+
+        // ============================================
+        // RUSTY'S PROFILE DATA
+        // ============================================
+        
+        const RUSTY_PROFILE = {
+            name: "Rusty Gillett",
+            pronouns: "He/Him",
+            role: "Cybersecurity Operations Analyst",
+            roleType: "Placement Student",
+            company: "IBM United Kingdom Limited",
+            department: "Consulting – Cybersecurity",
+            duration: "12-month placement",
+            location: "London, UK (IBM office at York Road)",
+            education: "Henley Business School (University of Reading)",
+            languages: "Bilingual - English and Japanese",
+            managers: ["Lauren Macdonald", "Mark Pearce"],
+            
+            keyCollaborators: [
+                "Mark Pearce",
+                "Stu Orton",
+                "John Mundell",
+                "Georgie Cohen"
+            ],
+            
+            coreStrengths: [
+                "Stakeholder Coordination: Managing multiple senior stakeholders, driving actions and alignment",
+                "Cross-Cultural Communication: Fluent Japanese + English business communication, direct involvement in Japan initiatives",
+                "Governance & Organisation: Structured tracking of actions, running cadence and reporting processes",
+                "Proactivity & Ownership: Raising issues, chasing responses, improving clarity",
+                "Event & Engagement Skills: Leading logistics and communication, supporting external-facing initiatives"
+            ],
+            
+            governanceWork: [
+                "Organizes and runs governance calls (LAR, DAR, cadence calls)",
+                "Captures and distributes actions, owners, and next steps",
+                "Drives follow-ups across teams",
+                "Structured governance email management for Capita",
+                "Tracks delivery/resourcing decisions, finance, technical risks",
+                "Strong programme coordination skills with attention to detail"
+            ],
+            
+            stakeholderManagement: [
+                "Polite, structured, and professional communication",
+                "Clear requests and follow-ups",
+                "Bilingual communication (Japanese and English)",
+                "Acts as bridge between international teams",
+                "Supports cross-cultural communication",
+                "Takes ownership of stakeholder alignment"
+            ],
+            
+            eventLeadership: [
+                "Organizes cybersecurity events",
+                "Manages cyber awards event logistics (guest list, schedule)",
+                "Coordinates cybersecurity challenge judging for volunteers",
+                "Participates in volunteer sessions with schools (Q&A + feedback)",
+                "Strong external engagement & outreach",
+                "Works with students and senior professionals",
+                "Community impact focus"
+            ],
+            
+            japanInitiatives: [
+                "Coordinated Japan-based IAM training initiatives",
+                "Acts as coordinator between Saviynt + IBM Japan",
+                "Language/cultural bridge",
+                "Proposed training agenda, timing, participant structure (10-15 delegates)",
+                "Rare combination of technical + cultural + communication skills",
+                "Exposure to global delivery environments"
+            ],
+            
+            operationalSkills: [
+                "Identifies issues proactively",
+                "Escalates intelligently",
+                "Drives resolution",
+                "Analytical thinking with ownership mindset",
+                "Comfortable working with data/issues",
+                "Example: Flagged incorrect plan revenue values on IPPF with screenshots"
+            ],
+            
+            schedulingLogistics: [
+                "Heavy involvement in meeting coordination",
+                "Manages multi-location logistics (London, Manchester, Hursley)",
+                "Coordinates roundtables across locations",
+                "Handles diary conflicts, venue booking, stakeholder availability",
+                "Acts as connector across teams",
+                "Operational 'glue' in projects"
+            ],
+            
+            workRhythm: [
+                "Weekly cadence calls (multiple sectors: Public, FSS, Comms)",
+                "CSS Cadence Call (~2 hours weekly)",
+                "Signings calls with senior team",
+                "Multiple short cadence check-ins across sectors",
+                "High-frequency, fast-paced consulting environment",
+                "Strong exposure to pipeline, sales, and delivery governance"
+            ],
+            
+            technicalContext: [
+                "Cybersecurity consulting environment",
+                "IAM (Identity Access Management)",
+                "Managed services / SOC / MSS context",
+                "Client delivery + bidding lifecycle",
+                "Supports intake calls, tracks attendees, manages approvals, coordinates follow-ups"
+            ],
+            
+            communicationStyle: "Very polite with consistent sign-offs ('Thank you and have a wonderful day!'). Structured and clear. Proactive (asks clarifying questions). Frequently chases updates, aligns stakeholders, clarifies ambiguity. Comfortable speaking in meetings.",
+            
+            personalBrand: "A proactive, highly organised Cybersecurity Operations Analyst who bridges teams, cultures, and stakeholders—combining governance discipline with strong communication and global collaboration skills.",
+            
+            background: "Bilingual (English and Japanese) Cybersecurity Operations Analyst completing a 12-month placement at IBM United Kingdom Limited in the Consulting – Cybersecurity division. Based at IBM's London office (York Road), Rusty brings a unique combination of governance expertise, cross-cultural communication skills, and operational excellence to his role."
+        };
+
+        // ============================================
+        // CHAT APPLICATION
+        // ============================================
+        
+        class ChatBot {
+            constructor() {
+                this.chatContainer = document.getElementById('chatContainer');
+                this.messageInput = document.getElementById('messageInput');
+                this.sendButton = document.getElementById('sendButton');
+                this.typingIndicator = document.getElementById('typingIndicator');
+                this.suggestionsContainer = document.getElementById('suggestionsContainer');
+                this.errorMessage = document.getElementById('errorMessage');
+                this.loadingOverlay = document.getElementById('loadingOverlay');
+                
+                this.initializeEventListeners();
+                this.initializeMatrixBackground();
+            }
+            
+            initializeEventListeners() {
+                // Send button click
+                this.sendButton.addEventListener('click', () => this.handleSendMessage());
+                
+                // Enter key press
+                this.messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.handleSendMessage();
+                    }
+                });
+                
+                // Suggestion chips
+                document.querySelectorAll('.suggestion-chip').forEach(chip => {
+                    chip.addEventListener('click', () => {
+                        const question = chip.dataset.question;
+                        this.messageInput.value = question;
+                        this.handleSendMessage();
+                    });
+                });
+                
+                // Auto-resize input on mobile
+                this.messageInput.addEventListener('input', () => {
+                    this.messageInput.style.height = 'auto';
+                });
+            }
+            
+            initializeMatrixBackground() {
+                const matrixBg = document.getElementById('matrixBg');
+                const chars = '01アイウエオカキクケコサシスセソタチツテト';
+                const columns = Math.floor(window.innerWidth / 20);
+                
+                for (let i = 0; i < columns; i++) {
+                    const column = document.createElement('div');
+                    column.className = 'matrix-column';
+                    column.style.left = `${i * 20}px`;
+                    column.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                    column.style.animationDelay = `${Math.random() * 2}s`;
+                    
+                    let text = '';
+                    for (let j = 0; j < 20; j++) {
+                        text += chars[Math.floor(Math.random() * chars.length)] + '<br>';
+                    }
+                    column.innerHTML = text;
+                    matrixBg.appendChild(column);
+                }
+            }
+            
+            async handleSendMessage() {
+                const message = this.messageInput.value.trim();
+                
+                if (!message) return;
+                
+                // Disable input
+                this.messageInput.disabled = true;
+                this.sendButton.disabled = true;
+                
+                // Add user message
+                this.addMessage(message, 'user');
+                
+                // Clear input
+                this.messageInput.value = '';
+                
+                // Show typing indicator
+                this.showTypingIndicator();
+                
+                try {
+                    let response;
+                    
+                    if (USE_REAL_AI && OPENAI_API_KEY !== 'YOUR_OPENAI_API_KEY_HERE') {
+                        // Use real OpenAI API
+                        response = await this.callOpenAI(message);
+                    } else {
+                        // Use mock responses (fallback)
+                        await this.delay(1500);
+                        response = await this.mockWatsonXResponse(message);
+                    }
+                    
+                    // Hide typing indicator
+                    this.hideTypingIndicator();
+                    
+                    // Add AI response
+                    this.addMessage(response, 'ai');
+                    
+                } catch (error) {
+                    this.hideTypingIndicator();
+                    this.showError('Sorry, something went wrong. Please try again.');
+                    console.error('Error:', error);
+                } finally {
+                    // Re-enable input
+                    this.messageInput.disabled = false;
+                    this.sendButton.disabled = false;
+                    this.messageInput.focus();
+                }
+            }
+            
+            // ============================================
+            // REAL AI API CALL (OpenAI)
+            // ============================================
+            
+            async callOpenAI(userMessage) {
+                try {
+                    const response = await fetch(OPENAI_API_ENDPOINT, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${OPENAI_API_KEY}`
+                        },
+                        body: JSON.stringify({
+                            model: MODEL,
+                            messages: [
+                                {
+                                    role: 'system',
+                                    content: SYSTEM_PROMPT
+                                },
+                                {
+                                    role: 'user',
+                                    content: userMessage
+                                }
+                            ],
+                            temperature: 0.7,
+                            max_tokens: 300
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`API error: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    return data.choices[0].message.content;
+                    
+                } catch (error) {
+                    console.error('OpenAI API Error:', error);
+                    throw error;
+                }
+            }
+            
+            addMessage(text, type) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${type}`;
+                
+                const avatar = document.createElement('div');
+                avatar.className = 'message-avatar';
+                avatar.textContent = type === 'user' ? '👤' : '🤖';
+                
+                const content = document.createElement('div');
+                content.className = 'message-content';
+                content.textContent = text;
+                
+                const time = document.createElement('div');
+                time.className = 'message-time';
+                time.textContent = this.getCurrentTime();
+                content.appendChild(time);
+                
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(content);
+                
+                this.chatContainer.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+            
+            showTypingIndicator() {
+                this.typingIndicator.classList.add('active');
+                this.scrollToBottom();
+            }
+            
+            hideTypingIndicator() {
+                this.typingIndicator.classList.remove('active');
+            }
+            
+            showError(message) {
+                this.errorMessage.textContent = message;
+                this.errorMessage.classList.add('active');
+                setTimeout(() => {
+                    this.errorMessage.classList.remove('active');
+                }, 5000);
+            }
+            
+            scrollToBottom() {
+                setTimeout(() => {
+                    this.chatContainer.scrollTop = this.chatContainer.scrollHeight;
+                }, 100);
+            }
+            
+            getCurrentTime() {
+                const now = new Date();
+                return now.toLocaleTimeString('en-US', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+            }
+            
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+            
+            // ============================================
+            // MOCK WATSON X RESPONSE
+            // TODO: Replace with actual Watson X API call
+            // ============================================
+            
+            async mockWatsonXResponse(userMessage) {
+                const message = userMessage.toLowerCase();
+                
+                // Governance Work
+                if (message.includes('governance')) {
+                    const governance = RUSTY_PROFILE.governanceWork
+                        .slice(0, 5)
+                        .map(g => `• ${g}`)
+                        .join('\n');
+                    return `Rusty excels in governance and coordination:\n\n${governance}\n\nHis structured approach and attention to detail make him invaluable in programme coordination.`;
+                }
+                
+                // Japan Initiatives
+                if (message.includes('japan')) {
+                    const japan = RUSTY_PROFILE.japanInitiatives
+                        .slice(0, 4)
+                        .map(j => `• ${j}`)
+                        .join('\n');
+                    return `Rusty plays a unique role in Japan initiatives:\n\n${japan}\n\nHis bilingual skills (${RUSTY_PROFILE.languages}) and cultural understanding make him a vital bridge between IBM teams.`;
+                }
+                
+                // Event Management
+                if (message.includes('event')) {
+                    const events = RUSTY_PROFILE.eventLeadership
+                        .slice(0, 5)
+                        .map(e => `• ${e}`)
+                        .join('\n');
+                    return `Rusty has strong event and engagement leadership:\n\n${events}\n\nHe combines logistics expertise with community impact focus.`;
+                }
+                
+                // Cross-Cultural Skills
+                if (message.includes('cross-cultural') || message.includes('cultural') || message.includes('bilingual')) {
+                    return `Rusty's cross-cultural skills are exceptional:\n\n• ${RUSTY_PROFILE.languages}\n• Acts as bridge between international teams\n• Coordinates Japan-based IAM training initiatives\n• Supports cross-cultural communication\n• Brings international perspective to IBM UK\n\n${RUSTY_PROFILE.communicationStyle}`;
+                }
+                
+                // Core Strengths
+                if (message.includes('strength') || message.includes('best at')) {
+                    const strengths = RUSTY_PROFILE.coreStrengths
+                        .map(s => `• ${s}`)
+                        .join('\n');
+                    return `Rusty's core strengths (evidence-based):\n\n${strengths}\n\nPersonal Brand: ${RUSTY_PROFILE.personalBrand}`;
+                }
+                
+                // Stakeholder Management
+                if (message.includes('stakeholder')) {
+                    const stakeholder = RUSTY_PROFILE.stakeholderManagement
+                        .slice(0, 5)
+                        .map(s => `• ${s}`)
+                        .join('\n');
+                    return `Rusty excels at stakeholder management:\n\n${stakeholder}\n\nHe works closely with key collaborators including ${RUSTY_PROFILE.keyCollaborators.join(', ')}.`;
+                }
+                
+                // Role & Responsibilities
+                if (message.includes('role') || message.includes('position') || message.includes('job') || message.includes('responsibilities')) {
+                    return `Rusty is a ${RUSTY_PROFILE.role} (${RUSTY_PROFILE.roleType}) at ${RUSTY_PROFILE.company} in the ${RUSTY_PROFILE.department}.\n\nLocation: ${RUSTY_PROFILE.location}\nManagers: ${RUSTY_PROFILE.managers.join(' and ')}\nDuration: ${RUSTY_PROFILE.duration}\n\nHis work spans governance coordination, stakeholder management, event leadership, and international collaboration.`;
+                }
+                
+                // Background & Education
+                if (message.includes('background') || message.includes('about') || message.includes('who') || message.includes('education')) {
+                    return `${RUSTY_PROFILE.background}\n\nEducation: ${RUSTY_PROFILE.education}\nLanguages: ${RUSTY_PROFILE.languages}\n\nRusty brings a rare combination of technical expertise, cultural intelligence, and operational excellence to IBM's Consulting division.`;
+                }
+                
+                // Work Rhythm
+                if (message.includes('work rhythm') || message.includes('calendar') || message.includes('schedule')) {
+                    const rhythm = RUSTY_PROFILE.workRhythm
+                        .slice(0, 4)
+                        .map(r => `• ${r}`)
+                        .join('\n');
+                    return `Rusty operates in a high-frequency consulting environment:\n\n${rhythm}\n\nHe thrives in this fast-paced setting with strong exposure to pipeline, sales, and delivery governance.`;
+                }
+                
+                // Technical Context
+                if (message.includes('technical') || message.includes('iam') || message.includes('security')) {
+                    const technical = RUSTY_PROFILE.technicalContext
+                        .map(t => `• ${t}`)
+                        .join('\n');
+                    return `Rusty works in a sophisticated technical environment:\n\n${technical}\n\nHe supports the full client delivery lifecycle from intake to execution.`;
+                }
+                
+                // Operational Skills
+                if (message.includes('operational') || message.includes('problem') || message.includes('issue')) {
+                    const operational = RUSTY_PROFILE.operationalSkills
+                        .map(o => `• ${o}`)
+                        .join('\n');
+                    return `Rusty demonstrates strong operational problem-solving:\n\n${operational}\n\nHe takes ownership and drives resolution proactively.`;
+                }
+                
+                // Scheduling & Logistics
+                if (message.includes('scheduling') || message.includes('logistics') || message.includes('coordination')) {
+                    const scheduling = RUSTY_PROFILE.schedulingLogistics
+                        .map(s => `• ${s}`)
+                        .join('\n');
+                    return `Rusty excels at scheduling and logistics:\n\n${scheduling}\n\nHe's the operational "glue" that keeps projects running smoothly.`;
+                }
+                
+                // Collaborators
+                if (message.includes('team') || message.includes('collaborator') || message.includes('work with')) {
+                    return `Rusty collaborates closely with:\n\n${RUSTY_PROFILE.keyCollaborators.map(c => `• ${c}`).join('\n')}\n\nHe's strongly integrated into the core team and works across multiple sectors (Public, FSS, Comms).`;
+                }
+                
+                // Location
+                if (message.includes('location') || message.includes('where') || message.includes('london')) {
+                    return `Rusty is based at ${RUSTY_PROFILE.location}. He also coordinates activities across multiple IBM locations including Manchester and Hursley, managing multi-location logistics for roundtables and events.`;
+                }
+                
+                // Default response
+                return `I'm Rusty's AI assistant powered by Watson X! I can tell you about his governance work, Japan initiatives, event management, cross-cultural skills, stakeholder management, core strengths, and much more. What would you like to know?`;
+            }
+        }
+        
+        // Initialize the chatbot when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            new ChatBot();
+        });
+        
+        // Prevent zoom on input focus (iOS)
+        document.addEventListener('touchstart', function() {}, {passive: true});
+    </script>
+</body>
+</html>
