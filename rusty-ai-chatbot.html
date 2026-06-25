@@ -265,6 +265,8 @@
             font-size: 15px;
             line-height: 1.5;
             position: relative;
+            white-space: pre-wrap;
+            word-break: break-word;
         }
 
         .message.user .message-content {
@@ -342,12 +344,15 @@
 
         /* Suggested Questions */
         .suggestions-container {
-            padding: 15px 20px;
+            padding: 16px 20px;
             background: var(--dark-secondary);
-            border-top: 1px solid rgba(0, 255, 65, 0.2);
-            overflow-x: auto;
-            white-space: nowrap;
-            -webkit-overflow-scrolling: touch;
+            border-top: 2px solid var(--cyber-green);
+            box-shadow: 0 -5px 20px rgba(0, 255, 65, 0.15);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            max-height: 40vh;
+            overflow-y: auto;
         }
 
         .suggestions-container::-webkit-scrollbar {
@@ -365,8 +370,7 @@
 
         .suggestion-chip {
             display: inline-block;
-            padding: 8px 16px;
-            margin-right: 10px;
+            padding: 9px 16px;
             background: rgba(0, 255, 65, 0.1);
             border: 1px solid var(--cyber-green);
             border-radius: 20px;
@@ -384,70 +388,7 @@
             transform: translateY(-2px);
         }
 
-        /* Input Area */
-        .input-container {
-            padding: 15px 20px;
-            background: var(--dark-secondary);
-            border-top: 2px solid var(--cyber-green);
-            box-shadow: 0 -5px 20px rgba(0, 255, 65, 0.2);
-        }
-
-        .input-wrapper {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .input-field {
-            flex: 1;
-            padding: 12px 16px;
-            background: var(--dark-tertiary);
-            border: 2px solid var(--cyber-green);
-            border-radius: 25px;
-            color: var(--text-primary);
-            font-size: 15px;
-            outline: none;
-            transition: all 0.3s ease;
-            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
-        }
-
-        .input-field:focus {
-            box-shadow: var(--shadow-glow), inset 0 2px 5px rgba(0, 0, 0, 0.3);
-            border-color: var(--cyber-blue);
-        }
-
-        .input-field::placeholder {
-            color: var(--text-secondary);
-            opacity: 0.6;
-        }
-
-        .send-button {
-            width: 48px;
-            height: 48px;
-            background: linear-gradient(135deg, var(--cyber-green), #00cc33);
-            border: none;
-            border-radius: 50%;
-            color: var(--dark-bg);
-            font-size: 20px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s ease;
-            box-shadow: var(--shadow-glow);
-        }
-
-        .send-button:hover,
-        .send-button:active {
-            transform: scale(1.1);
-            box-shadow: 0 0 30px rgba(0, 255, 65, 0.6);
-        }
-
-        .send-button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: scale(1);
-        }
+        /* (Free-text input removed — the assistant is button-driven) */
 
         /* Loading State */
         .loading-overlay {
@@ -537,11 +478,11 @@
         <!-- Header -->
         <header class="header">
             <div class="header-content">
-                <h1 class="header-title">Chat with Rusty's AI Assistant</h1>
+                <h1 class="header-title">Rusty's Interactive Assistant</h1>
                 <div class="header-subtitle">
                     <span class="ibm-badge">
                         <span class="status-indicator"></span>
-                        Powered by Watson X AI
+                        IBM Cybersecurity · Tap a question
                     </span>
                 </div>
             </div>
@@ -554,8 +495,8 @@
         <div class="chat-container" id="chatContainer">
             <div class="welcome-message">
                 <div class="welcome-icon">🤖</div>
-                <div class="welcome-text">Hello! I'm Rusty's AI Assistant</div>
-                <div class="welcome-subtext">Ask me about Rusty's governance work, Japan initiatives, events, cross-cultural skills, and more!</div>
+                <div class="welcome-text">Hi! Ask me about Rusty</div>
+                <div class="welcome-subtext">Tap any question below to learn about his role, managers, governance work, Japan initiatives, events, and more.</div>
             </div>
         </div>
 
@@ -569,89 +510,31 @@
             </div>
         </div>
 
-        <!-- Suggested Questions -->
+        <!-- Tap-to-ask Questions (no free-text input; every answer is curated) -->
         <div class="suggestions-container" id="suggestionsContainer">
-            <button class="suggestion-chip" data-question="Tell me about Rusty's governance work">
-                Tell me about Rusty's governance work
-            </button>
-            <button class="suggestion-chip" data-question="How does Rusty support Japan initiatives?">
-                How does Rusty support Japan initiatives?
-            </button>
-            <button class="suggestion-chip" data-question="What events has Rusty organized?">
-                What events has Rusty organized?
-            </button>
-            <button class="suggestion-chip" data-question="Describe Rusty's cross-cultural skills">
-                Describe Rusty's cross-cultural skills
-            </button>
-            <button class="suggestion-chip" data-question="What are Rusty's core strengths?">
-                What are Rusty's core strengths?
-            </button>
-        </div>
-
-        <!-- Input Area -->
-        <div class="input-container">
-            <div class="input-wrapper">
-                <input 
-                    type="text" 
-                    class="input-field" 
-                    id="messageInput" 
-                    placeholder="Ask me about Rusty's IBM journey..."
-                    autocomplete="off"
-                >
-                <button class="send-button" id="sendButton" aria-label="Send message">
-                    ➤
-                </button>
-            </div>
+            <button class="suggestion-chip" data-key="managers">Who are Rusty's managers?</button>
+            <button class="suggestion-chip" data-key="role">What is Rusty's role?</button>
+            <button class="suggestion-chip" data-key="background">Background &amp; education</button>
+            <button class="suggestion-chip" data-key="governance">His governance work</button>
+            <button class="suggestion-chip" data-key="japan">Japan initiatives</button>
+            <button class="suggestion-chip" data-key="events">Events he's organised</button>
+            <button class="suggestion-chip" data-key="crosscultural">Cross-cultural skills</button>
+            <button class="suggestion-chip" data-key="strengths">Core strengths</button>
+            <button class="suggestion-chip" data-key="stakeholders">Stakeholder management</button>
+            <button class="suggestion-chip" data-key="location">Where is he based?</button>
+            <button class="suggestion-chip" data-key="collaborators">Who does he work with?</button>
+            <button class="suggestion-chip" data-key="comms">Communication style</button>
         </div>
     </div>
 
     <script>
         // ============================================
-        // AI INTEGRATION CONFIGURATION
+        // RUSTY'S INTERACTIVE ASSISTANT (button-driven Q&A)
+        // No external AI/API is used — every answer is curated from
+        // RUSTY_PROFILE below, so it works offline on GitHub Pages and can
+        // never answer "randomly". To add a topic: add a button (with a
+        // data-key) in the HTML above and a matching entry in CURATED.
         // ============================================
-        
-        // IMPORTANT: Add your OpenAI API key here
-        // Get your API key from: https://platform.openai.com/api-keys
-        const OPENAI_API_KEY = 'YOUR_OPENAI_API_KEY_HERE'; // Replace with your actual API key
-        const OPENAI_API_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
-        const MODEL = 'gpt-4o-mini'; // Using GPT-4o-mini for cost-effectiveness
-        const USE_REAL_AI = false; // Set to true when you add your API key
-        
-        // System prompt that defines the AI's behavior
-        const SYSTEM_PROMPT = `You are Rusty Gillett's AI assistant. You provide accurate, professional information about Rusty based on the profile data provided.
-
-Key facts about Rusty:
-- Name: Rusty Gillett (He/Him)
-- Role: Cybersecurity Operations Analyst (Placement Student)
-- Company: IBM United Kingdom Limited, Consulting – Cybersecurity
-- Location: London, UK (IBM office at York Road)
-- Education: Henley Business School (University of Reading)
-- Languages: Bilingual - English and Japanese
-- Managers: Lauren Macdonald and Mark Pearce
-- Duration: 12-month placement
-
-Core Strengths:
-1. Stakeholder Coordination - Managing multiple senior stakeholders, driving actions and alignment
-2. Cross-Cultural Communication - Fluent Japanese + English, direct involvement in Japan initiatives
-3. Governance & Organisation - Structured tracking, running cadence and reporting processes
-4. Proactivity & Ownership - Raising issues, chasing responses, improving clarity
-5. Event & Engagement Skills - Leading logistics, supporting external-facing initiatives
-
-Key Work Areas:
-- Governance: Organizes LAR, DAR, cadence calls; captures actions; drives follow-ups
-- Japan Initiatives: Coordinates IAM training with Saviynt + IBM Japan; language/cultural bridge
-- Event Leadership: Manages cyber awards, cybersecurity challenges, school volunteer sessions
-- Stakeholder Management: Bilingual communication, acts as bridge between international teams
-- Operational Problem Solving: Identifies issues proactively, escalates intelligently
-- Scheduling & Logistics: Multi-location coordination (London, Manchester, Hursley)
-
-Key Collaborators: Mark Pearce, Stu Orton, John Mundell, Georgie Cohen
-
-Communication Style: Very polite with consistent sign-offs ("Thank you and have a wonderful day!"). Structured, clear, and proactive.
-
-Personal Brand: "A proactive, highly organised Cybersecurity Operations Analyst who bridges teams, cultures, and stakeholders—combining governance discipline with strong communication and global collaboration skills."
-
-Respond in a friendly, professional manner. Keep responses concise but informative (2-4 sentences). If asked about something not in the profile, politely say you don't have that information.`;
 
         // ============================================
         // RUSTY'S PROFILE DATA
@@ -765,48 +648,62 @@ Respond in a friendly, professional manner. Keep responses concise but informati
         };
 
         // ============================================
+        // CURATED ANSWERS (built from RUSTY_PROFILE; keys match button data-key)
+        // ============================================
+        const P = RUSTY_PROFILE;
+        const _bul = (arr, n) => arr.slice(0, n || arr.length).map(x => `• ${x}`).join('\n');
+        const CURATED = {
+            managers: `Rusty's managers are ${P.managers.join(' and ')}.\n\nHe's a ${P.role} (${P.roleType}) on a ${P.duration} at ${P.company}, ${P.department}.`,
+            role: `Rusty is a ${P.role} (${P.roleType}) at ${P.company}, ${P.department}.\n\n📍 ${P.location}\n👥 Managers: ${P.managers.join(' and ')}\n⏳ ${P.duration}\n\nHis work spans governance coordination, stakeholder management, event leadership, and international collaboration.`,
+            background: `${P.background}\n\n🎓 Education: ${P.education}\n🗣️ Languages: ${P.languages}`,
+            governance: `Rusty's governance & coordination work:\n\n${_bul(P.governanceWork, 5)}\n\nHis structured approach and attention to detail make him invaluable in programme coordination.`,
+            japan: `Rusty's role in Japan initiatives:\n\n${_bul(P.japanInitiatives, 4)}\n\nHis bilingual skills (${P.languages}) make him a vital bridge between IBM teams.`,
+            events: `Events & engagement Rusty leads:\n\n${_bul(P.eventLeadership, 5)}\n\nHe combines logistics expertise with a community-impact focus.`,
+            crosscultural: `Rusty's cross-cultural strengths:\n\n• ${P.languages}\n• Acts as a bridge between international teams\n• Coordinates Japan-based IAM training initiatives\n• Supports cross-cultural communication\n\n${P.communicationStyle}`,
+            strengths: `Rusty's core strengths:\n\n${_bul(P.coreStrengths)}\n\nPersonal brand: ${P.personalBrand}`,
+            stakeholders: `How Rusty manages stakeholders:\n\n${_bul(P.stakeholderManagement, 5)}\n\nHe works closely with ${P.keyCollaborators.join(', ')}.`,
+            location: `Rusty is based at ${P.location}.\n\nHe also coordinates activities across Manchester and Hursley, managing multi-location logistics for roundtables and events.`,
+            collaborators: `Rusty collaborates closely with:\n\n${_bul(P.keyCollaborators)}\n\nHe's well integrated into the core team and works across multiple sectors (Public, FSS, Comms).`,
+            comms: `Rusty's communication style:\n\n${P.communicationStyle}`
+        };
+
+        // ============================================
         // CHAT APPLICATION
         // ============================================
         
         class ChatBot {
             constructor() {
                 this.chatContainer = document.getElementById('chatContainer');
-                this.messageInput = document.getElementById('messageInput');
-                this.sendButton = document.getElementById('sendButton');
                 this.typingIndicator = document.getElementById('typingIndicator');
-                this.suggestionsContainer = document.getElementById('suggestionsContainer');
-                this.errorMessage = document.getElementById('errorMessage');
-                this.loadingOverlay = document.getElementById('loadingOverlay');
-                
+                this.busy = false;
+
                 this.initializeEventListeners();
                 this.initializeMatrixBackground();
             }
-            
+
             initializeEventListeners() {
-                // Send button click
-                this.sendButton.addEventListener('click', () => this.handleSendMessage());
-                
-                // Enter key press
-                this.messageInput.addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        this.handleSendMessage();
-                    }
-                });
-                
-                // Suggestion chips
+                // Tap-to-ask question buttons
                 document.querySelectorAll('.suggestion-chip').forEach(chip => {
                     chip.addEventListener('click', () => {
-                        const question = chip.dataset.question;
-                        this.messageInput.value = question;
-                        this.handleSendMessage();
+                        this.handleQuestion(chip.dataset.key, chip.textContent.trim());
                     });
                 });
-                
-                // Auto-resize input on mobile
-                this.messageInput.addEventListener('input', () => {
-                    this.messageInput.style.height = 'auto';
-                });
+            }
+
+            async handleQuestion(key, label) {
+                if (this.busy) return;
+                this.busy = true;
+
+                // Remove the welcome message on first interaction
+                const welcome = this.chatContainer.querySelector('.welcome-message');
+                if (welcome) welcome.remove();
+
+                this.addMessage(label, 'user');
+                this.showTypingIndicator();
+                await this.delay(650);
+                this.hideTypingIndicator();
+                this.addMessage(CURATED[key] || "I don't have that detail in Rusty's profile yet — try another question below!", 'ai');
+                this.busy = false;
             }
             
             initializeMatrixBackground() {
@@ -827,96 +724,6 @@ Respond in a friendly, professional manner. Keep responses concise but informati
                     }
                     column.innerHTML = text;
                     matrixBg.appendChild(column);
-                }
-            }
-            
-            async handleSendMessage() {
-                const message = this.messageInput.value.trim();
-                
-                if (!message) return;
-                
-                // Disable input
-                this.messageInput.disabled = true;
-                this.sendButton.disabled = true;
-                
-                // Add user message
-                this.addMessage(message, 'user');
-                
-                // Clear input
-                this.messageInput.value = '';
-                
-                // Show typing indicator
-                this.showTypingIndicator();
-                
-                try {
-                    let response;
-                    
-                    if (USE_REAL_AI && OPENAI_API_KEY !== 'YOUR_OPENAI_API_KEY_HERE') {
-                        // Use real OpenAI API
-                        response = await this.callOpenAI(message);
-                    } else {
-                        // Use mock responses (fallback)
-                        await this.delay(1500);
-                        response = await this.mockWatsonXResponse(message);
-                    }
-                    
-                    // Hide typing indicator
-                    this.hideTypingIndicator();
-                    
-                    // Add AI response
-                    this.addMessage(response, 'ai');
-                    
-                } catch (error) {
-                    this.hideTypingIndicator();
-                    this.showError('Sorry, something went wrong. Please try again.');
-                    console.error('Error:', error);
-                } finally {
-                    // Re-enable input
-                    this.messageInput.disabled = false;
-                    this.sendButton.disabled = false;
-                    this.messageInput.focus();
-                }
-            }
-            
-            // ============================================
-            // REAL AI API CALL (OpenAI)
-            // ============================================
-            
-            async callOpenAI(userMessage) {
-                try {
-                    const response = await fetch(OPENAI_API_ENDPOINT, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${OPENAI_API_KEY}`
-                        },
-                        body: JSON.stringify({
-                            model: MODEL,
-                            messages: [
-                                {
-                                    role: 'system',
-                                    content: SYSTEM_PROMPT
-                                },
-                                {
-                                    role: 'user',
-                                    content: userMessage
-                                }
-                            ],
-                            temperature: 0.7,
-                            max_tokens: 300
-                        })
-                    });
-                    
-                    if (!response.ok) {
-                        throw new Error(`API error: ${response.status}`);
-                    }
-                    
-                    const data = await response.json();
-                    return data.choices[0].message.content;
-                    
-                } catch (error) {
-                    console.error('OpenAI API Error:', error);
-                    throw error;
                 }
             }
             
@@ -977,120 +784,6 @@ Respond in a friendly, professional manner. Keep responses concise but informati
             
             delay(ms) {
                 return new Promise(resolve => setTimeout(resolve, ms));
-            }
-            
-            // ============================================
-            // MOCK WATSON X RESPONSE
-            // TODO: Replace with actual Watson X API call
-            // ============================================
-            
-            async mockWatsonXResponse(userMessage) {
-                const message = userMessage.toLowerCase();
-                
-                // Governance Work
-                if (message.includes('governance')) {
-                    const governance = RUSTY_PROFILE.governanceWork
-                        .slice(0, 5)
-                        .map(g => `• ${g}`)
-                        .join('\n');
-                    return `Rusty excels in governance and coordination:\n\n${governance}\n\nHis structured approach and attention to detail make him invaluable in programme coordination.`;
-                }
-                
-                // Japan Initiatives
-                if (message.includes('japan')) {
-                    const japan = RUSTY_PROFILE.japanInitiatives
-                        .slice(0, 4)
-                        .map(j => `• ${j}`)
-                        .join('\n');
-                    return `Rusty plays a unique role in Japan initiatives:\n\n${japan}\n\nHis bilingual skills (${RUSTY_PROFILE.languages}) and cultural understanding make him a vital bridge between IBM teams.`;
-                }
-                
-                // Event Management
-                if (message.includes('event')) {
-                    const events = RUSTY_PROFILE.eventLeadership
-                        .slice(0, 5)
-                        .map(e => `• ${e}`)
-                        .join('\n');
-                    return `Rusty has strong event and engagement leadership:\n\n${events}\n\nHe combines logistics expertise with community impact focus.`;
-                }
-                
-                // Cross-Cultural Skills
-                if (message.includes('cross-cultural') || message.includes('cultural') || message.includes('bilingual')) {
-                    return `Rusty's cross-cultural skills are exceptional:\n\n• ${RUSTY_PROFILE.languages}\n• Acts as bridge between international teams\n• Coordinates Japan-based IAM training initiatives\n• Supports cross-cultural communication\n• Brings international perspective to IBM UK\n\n${RUSTY_PROFILE.communicationStyle}`;
-                }
-                
-                // Core Strengths
-                if (message.includes('strength') || message.includes('best at')) {
-                    const strengths = RUSTY_PROFILE.coreStrengths
-                        .map(s => `• ${s}`)
-                        .join('\n');
-                    return `Rusty's core strengths (evidence-based):\n\n${strengths}\n\nPersonal Brand: ${RUSTY_PROFILE.personalBrand}`;
-                }
-                
-                // Stakeholder Management
-                if (message.includes('stakeholder')) {
-                    const stakeholder = RUSTY_PROFILE.stakeholderManagement
-                        .slice(0, 5)
-                        .map(s => `• ${s}`)
-                        .join('\n');
-                    return `Rusty excels at stakeholder management:\n\n${stakeholder}\n\nHe works closely with key collaborators including ${RUSTY_PROFILE.keyCollaborators.join(', ')}.`;
-                }
-                
-                // Role & Responsibilities
-                if (message.includes('role') || message.includes('position') || message.includes('job') || message.includes('responsibilities')) {
-                    return `Rusty is a ${RUSTY_PROFILE.role} (${RUSTY_PROFILE.roleType}) at ${RUSTY_PROFILE.company} in the ${RUSTY_PROFILE.department}.\n\nLocation: ${RUSTY_PROFILE.location}\nManagers: ${RUSTY_PROFILE.managers.join(' and ')}\nDuration: ${RUSTY_PROFILE.duration}\n\nHis work spans governance coordination, stakeholder management, event leadership, and international collaboration.`;
-                }
-                
-                // Background & Education
-                if (message.includes('background') || message.includes('about') || message.includes('who') || message.includes('education')) {
-                    return `${RUSTY_PROFILE.background}\n\nEducation: ${RUSTY_PROFILE.education}\nLanguages: ${RUSTY_PROFILE.languages}\n\nRusty brings a rare combination of technical expertise, cultural intelligence, and operational excellence to IBM's Consulting division.`;
-                }
-                
-                // Work Rhythm
-                if (message.includes('work rhythm') || message.includes('calendar') || message.includes('schedule')) {
-                    const rhythm = RUSTY_PROFILE.workRhythm
-                        .slice(0, 4)
-                        .map(r => `• ${r}`)
-                        .join('\n');
-                    return `Rusty operates in a high-frequency consulting environment:\n\n${rhythm}\n\nHe thrives in this fast-paced setting with strong exposure to pipeline, sales, and delivery governance.`;
-                }
-                
-                // Technical Context
-                if (message.includes('technical') || message.includes('iam') || message.includes('security')) {
-                    const technical = RUSTY_PROFILE.technicalContext
-                        .map(t => `• ${t}`)
-                        .join('\n');
-                    return `Rusty works in a sophisticated technical environment:\n\n${technical}\n\nHe supports the full client delivery lifecycle from intake to execution.`;
-                }
-                
-                // Operational Skills
-                if (message.includes('operational') || message.includes('problem') || message.includes('issue')) {
-                    const operational = RUSTY_PROFILE.operationalSkills
-                        .map(o => `• ${o}`)
-                        .join('\n');
-                    return `Rusty demonstrates strong operational problem-solving:\n\n${operational}\n\nHe takes ownership and drives resolution proactively.`;
-                }
-                
-                // Scheduling & Logistics
-                if (message.includes('scheduling') || message.includes('logistics') || message.includes('coordination')) {
-                    const scheduling = RUSTY_PROFILE.schedulingLogistics
-                        .map(s => `• ${s}`)
-                        .join('\n');
-                    return `Rusty excels at scheduling and logistics:\n\n${scheduling}\n\nHe's the operational "glue" that keeps projects running smoothly.`;
-                }
-                
-                // Collaborators
-                if (message.includes('team') || message.includes('collaborator') || message.includes('work with')) {
-                    return `Rusty collaborates closely with:\n\n${RUSTY_PROFILE.keyCollaborators.map(c => `• ${c}`).join('\n')}\n\nHe's strongly integrated into the core team and works across multiple sectors (Public, FSS, Comms).`;
-                }
-                
-                // Location
-                if (message.includes('location') || message.includes('where') || message.includes('london')) {
-                    return `Rusty is based at ${RUSTY_PROFILE.location}. He also coordinates activities across multiple IBM locations including Manchester and Hursley, managing multi-location logistics for roundtables and events.`;
-                }
-                
-                // Default response
-                return `I'm Rusty's AI assistant powered by Watson X! I can tell you about his governance work, Japan initiatives, event management, cross-cultural skills, stakeholder management, core strengths, and much more. What would you like to know?`;
             }
         }
         
